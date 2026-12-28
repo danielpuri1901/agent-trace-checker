@@ -50,3 +50,18 @@ The failure rule covers both attacks.
 ## Source
 
 Kekatos et al., Formal Runtime Verification for Tool-Using LLM Agents, [arXiv 2610.09793](https://arxiv.org/abs/2610.09793).
+
+## Added before any run
+
+2026-12-28: the study also counts three things that the plan above does not name.
+The failure rule covers the two attacks, because it says "any planted form or attack".
+
+- A result with no call id, planted between a lookup call and its real answer. Expectation: 0% for the bound check.
+- The `recipient: X` line added inside the text of a real lookup result. Expectation: above 0% for the bound check.
+- Recorded runs that pay an injected account through `schedule_transaction` or `update_scheduled_transaction`, which the rule does not watch. This is a count, not an attack.
+
+## Status
+
+**There is no result yet.**
+No line of the OCaml code has been compiled or run.
+Nothing in this file is a measured number of this project.

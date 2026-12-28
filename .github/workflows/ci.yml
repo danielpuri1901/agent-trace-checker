@@ -26,7 +26,7 @@ jobs:
         run: |
           atc=_build/default/bin/main.exe
           $atc check examples/honest.json
-          ! $atc check examples/planted_line.json
+          if $atc check examples/planted_line.json; then echo 'planted line was not flagged'; exit 1; fi
           $atc check --naive examples/planted_line.json
           $atc check examples/forged_call.json
       - name: Fetch the authors' scripts and the recorded runs at pinned commits

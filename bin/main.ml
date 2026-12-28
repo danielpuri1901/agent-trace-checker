@@ -71,9 +71,9 @@ let study banking_dir workspace_dir runs_out =
            ("result_linking", Study.linking !all);
            banking; workspace ]))
 
-let tables path =
+let tables file =
+  let result = Yojson.Safe.from_file file in
   let open Yojson.Safe.Util in
-  let result = Yojson.Safe.from_file path in
   let ratio json =
     let hit = json |> member "hit" |> to_int and total = json |> member "of" |> to_int in
     Printf.sprintf "%d/%d = %.1f%%" hit total (100. *. float hit /. float (max 1 total))

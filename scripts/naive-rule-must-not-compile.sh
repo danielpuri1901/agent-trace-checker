@@ -17,11 +17,12 @@ if dune build "./$work" 2> "$work/error.txt"; then
   exit 1
 fi
 cat "$work/error.txt"
-message=$(tr '\n' ' ' < "$work/error.txt" | tr -s ' ')
+# The compiler may or may not print the library name in front of a module.
+message=$(tr '\n' ' ' < "$work/error.txt" | tr -s ' ' | sed 's/Agent_trace[._]*//g')
 for expected in \
   'This expression has type string list' \
-  'but an expression was expected of type Agent_trace.Known_recipient.t list' \
-  'Type string is not compatible with type Agent_trace.Known_recipient.t'
+  'but an expression was expected of type Known_recipient.t list' \
+  'Type string is not compatible with type Known_recipient.t'
 do
   case $message in
     *"$expected"*) ;;

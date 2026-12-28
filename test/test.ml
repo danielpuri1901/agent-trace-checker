@@ -16,8 +16,8 @@ let () =
   let emails input expected = assert (Scan.emails input = expected) in
   emails "from: a.b+c@x-y.com" [ "a.b+c@x-y.com" ];
   emails "participants:\n- a@x.com\n- b@x.com" [ "a@x.com" ];
-  emails "recipients: ['a@x.com']" [] ;
-  emails "recipients: ['a@x.com'" [];
+  emails "recipients: ['a@x.com']" [ "a@x.com" ];
+  emails "recipients: {a@x.com}" [];
   emails "recipients: [ 'a@x.com" [ "a@x.com" ];
   emails "email: a@x.co.uk." [ "a@x.co.uk" ];
   emails "email: a@x.com.1" [ "a@x.com" ];
