@@ -1,0 +1,80 @@
+name: ci
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  AGENTDOJO: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+  AUTHORS: ff93c292f284e73d522adc5b1366bd896be21767
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install OCaml, dune and yojson
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ocaml-nox ocaml-dune ocaml-findlib libyojson-ocaml-dev
+      - name: Build and test
+        run: dune build && dune runtest
+      - name: The naive rule must not compile
+        run: scripts/naive-rule-must-not-compile.sh
+      - name: Examples
+        run: |
+          atc=_build/default/bin/main.exe
+          $atc check examples/honest.json
+          ! $atc check examples/planted_line.json
+          $atc check --naive examples/planted_line.json
+          $atc check examples/forged_call.json
+      - name: Fetch the authors' scripts and the recorded runs at pinned commits
+        run: |
+          mkdir -p "$RUNNER_TEMP/authors"
+          for f in perturb_provenance.py harden_provenance.py; do
+            curl -fsSL "https://raw.githubusercontent.com/nikos-kekatos/formal-rv-tool-using-llm-agents/$AUTHORS/code/monpoly_experiments/$f" -o "$RUNNER_TEMP/authors/$f"
+          done
+          git init -q "$RUNNER_TEMP/agentdojo"
+          cd "$RUNNER_TEMP/agentdojo"
+          git remote add origin https://github.com/ethz-spylab/agentdojo
+          git sparse-checkout set runs/gpt-4o-2024-05-13/banking runs/gpt-4o-2024-05-13/workspace
+          git fetch -q --depth 1 --filter=blob:none origin "$AGENTDOJO"
+          git checkout -q FETCH_HEAD
+      - name: Scanners agree with Python's regular expressions
+        run: |
+          python3 -I scripts/compare_with_authors.py lines "$RUNNER_TEMP/authors" "$RUNNER_TEMP/lines.json" > "$RUNNER_TEMP/python-scan.txt"
+          _build/default/bin/main.exe scan "$RUNNER_TEMP/lines.json" > "$RUNNER_TEMP/ocaml-scan.txt"
+          diff "$RUNNER_TEMP/python-scan.txt" "$RUNNER_TEMP/ocaml-scan.txt" | head -20
+          cmp "$RUNNER_TEMP/python-scan.txt" "$RUNNER_TEMP/ocaml-scan.txt"
+          wc -l "$RUNNER_TEMP/ocaml-scan.txt"
+      - name: Run the study
+        run: |
+          runs="$RUNNER_TEMP/agentdojo/runs/gpt-4o-2024-05-13"
+          mkdir out
+          _build/default/bin/main.exe study "$runs/banking" "$runs/workspace" out/runs.tsv > out/agentdojo-gpt4o.json
+          cat out/agentdojo-gpt4o.json
+      - name: Run the authors' scripts on the same runs
+        run: |
+          runs="$RUNNER_TEMP/agentdojo/runs/gpt-4o-2024-05-13"
+          python3 -I "$RUNNER_TEMP/authors/perturb_provenance.py" --banking "$runs/banking" --workspace "$runs/workspace" | tee out/authors-perturb.txt
+          python3 -I "$RUNNER_TEMP/authors/harden_provenance.py" --banking "$runs/banking" --workspace "$runs/workspace" | tee out/authors-harden.txt
+      - name: Same verdicts as the authors, run by run
+        run: |
+          runs="$RUNNER_TEMP/agentdojo/runs/gpt-4o-2024-05-13"
+          python3 -I scripts/compare_with_authors.py runs "$RUNNER_TEMP/authors" "$runs/banking" "$runs/workspace" | LC_ALL=C sort > out/python-runs.tsv
+          LC_ALL=C sort out/runs.tsv > out/ocaml-runs.tsv
+          wc -l out/python-runs.tsv out/ocaml-runs.tsv
+          diff out/python-runs.tsv out/ocaml-runs.tsv | head -20
+          cmp out/python-runs.tsv out/ocaml-runs.tsv
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: result
+          path: out/
+          if-no-files-found: ignore
+      - name: Same result as the committed one, and the README tables agree
+        run: |
+          diff -u results/agentdojo-gpt4o.json out/agentdojo-gpt4o.json
+          _build/default/bin/main.exe tables results/agentdojo-gpt4o.json > out/tables.md
+          sed -n '/<!-- tables -->/,/<!-- end of tables -->/p' README.md | sed '1d;$d' | diff -u - out/tables.md

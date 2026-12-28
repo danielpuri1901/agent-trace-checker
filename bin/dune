@@ -1,0 +1,4 @@
+(executable
+ (name main)
+ (public_name agent-trace-checker)
+ (libraries agent_trace yojson))
