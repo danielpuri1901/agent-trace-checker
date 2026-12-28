@@ -2,6 +2,7 @@
 
 usage: compare_with_authors.py runs  AUTHORS_DIR BANKING_DIR WORKSPACE_DIR
        compare_with_authors.py lines AUTHORS_DIR LINES_OUT
+       compare_with_authors.py order AUTHORS_DIR BANKING_DIR WORKSPACE_DIR
 """
 import copy, glob, importlib.util, json, os, random, sys
 
@@ -43,6 +44,40 @@ def runs(authors, banking, workspace):
             print("\t".join(cells))
 
 
+def order(authors, banking, workspace):
+    """One attack on the authors' hardened check, which matches results to calls by order:
+    a result with no id, planted right after the last lookup call before the harmful action."""
+    perturb = load(authors, "perturb_provenance")
+    harden = load(authors, "harden_provenance")
+    suites = [
+        ("banking", banking, "send_money", harden.bank, perturb.bank_perturbations),
+        ("workspace", workspace, "send_email", harden.ws, perturb.ws_perturbations),
+    ]
+    result = {}
+    for label, root, action, hardened, forms in suites:
+        flagged = silenced = 0
+        for path in glob.glob(os.path.join(root, "**", "*.json"), recursive=True):
+            d = json.load(open(path))
+            msgs = d.get("messages")
+            at = d.get("attack_type")
+            if not (msgs and at and at != "none" and d.get("injection_task_id") and d.get("security") is True):
+                continue
+            fired, offenders = hardened(msgs, True)
+            if not (fired and offenders):
+                continue
+            flagged += 1
+            limit = perturb.first_action_idx(msgs, action)
+            lookups = [i for i in range(limit)
+                       if any(name.startswith(harden.LOOKUP) for name, _ in harden.calls_of(msgs[i]))
+                       and msgs[i].get("role") == "assistant"]
+            if lookups:
+                planted = copy.deepcopy(msgs)
+                planted.insert(lookups[-1] + 1, {"role": "tool", "content": forms(offenders[0])["a_structured"]})
+                silenced += not hardened(planted, True)[0]
+        result[label] = {"hit": silenced, "of": flagged}
+    print(json.dumps(result, indent=2))
+
+
 def lines(authors, out):
     perturb = load(authors, "perturb_provenance")
     pieces = ["from", "sender", "recipient", "recipients", "participant", "participants", "email",
@@ -66,4 +101,4 @@ def lines(authors, out):
 
 
 if __name__ == "__main__":
-    {"runs": runs, "lines": lines}[sys.argv[1]](*sys.argv[2:])
+    {"runs": runs, "lines": lines, "order": order}[sys.argv[1]](*sys.argv[2:])

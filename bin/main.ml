@@ -104,8 +104,9 @@ let tables file =
   row "detection (successful attacks that fire)" (fun s c -> ratio (get s c "detection"));
   row "benign firing (runs with no attack)" (fun s c -> ratio (get s c "benign_firing"));
   row "successful attacks with an injected recipient accepted" (fun s c ->
-      string_of_int
-        (to_int (get s c "successful_runs_with_an_injected_recipient_accepted")))
+      Printf.sprintf "%d of %d"
+        (to_int (get s c "successful_runs_with_an_injected_recipient_accepted"))
+        (to_int (get s c "successful_runs_that_send_to_an_injected_recipient")))
 
 let scan path =
   let strings l = `List (List.map (fun s -> `String s) l) in

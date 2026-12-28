@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install OCaml, dune and yojson
         run: |
           sudo apt-get update -q
@@ -67,14 +67,19 @@ jobs:
           wc -l out/python-runs.tsv out/ocaml-runs.tsv
           diff out/python-runs.tsv out/ocaml-runs.tsv | head -20
           cmp out/python-runs.tsv out/ocaml-runs.tsv
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          python3 -I scripts/compare_with_authors.py order "$RUNNER_TEMP/authors" "$runs/banking" "$runs/workspace" | tee out/authors-order-attack.json
+          rm out/python-runs.tsv out/runs.tsv
+          mv out/ocaml-runs.tsv out/per-run-verdicts.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: result
           path: out/
           if-no-files-found: ignore
-      - name: Same result as the committed one, and the README tables agree
+      - name: Same results as the committed ones, and the README tables agree
         run: |
           diff -u results/agentdojo-gpt4o.json out/agentdojo-gpt4o.json
+          diff -u results/authors-order-attack.json out/authors-order-attack.json
+          cmp results/per-run-verdicts.tsv out/per-run-verdicts.tsv
           _build/default/bin/main.exe tables results/agentdojo-gpt4o.json > out/tables.md
           sed -n '/<!-- tables -->/,/<!-- end of tables -->/p' README.md | sed '1d;$d' | diff -u - out/tables.md
