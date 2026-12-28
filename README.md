@@ -1,5 +1,7 @@
 # agent-trace-checker
 
+Work in progress, no results yet.
+
 A command-line tool that reads recorded agent runs and checks rules such as "money goes only to a recipient that came from a real lookup".
 It is written in OCaml.
 
@@ -63,5 +65,4 @@ The failure rule covers the two attacks, because it says "any planted form or at
 ## Status
 
 **There is no result yet.**
-No line of the OCaml code has been compiled or run.
 Nothing in this file is a measured number of this project.
