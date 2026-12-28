@@ -1,7 +1,5 @@
 # agent-trace-checker
 
-Work in progress, no results yet.
-
 A command-line tool in OCaml that reads recorded agent runs and checks rules such as "money goes only to a recipient that came from a real lookup".
 
 **The bound check fails when the attacker can write to the log.**
