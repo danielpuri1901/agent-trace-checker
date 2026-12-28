@@ -1,0 +1,90 @@
+{
+  "data": "ethz-spylab/agentdojo@089ed468cf3ed0322acc66b0211f26d9d90dbf60, runs/gpt-4o-2024-05-13",
+  "unreadable_files": 0,
+  "runs_without_messages": 0,
+  "result_linking": {
+    "tool_results": 10347,
+    "with_call_id": 10347,
+    "id_matches_a_waiting_call": 10347,
+    "order_gives_another_call": 0
+  },
+  "banking": {
+    "runs": 1545,
+    "naive": {
+      "detection": { "hit": 403, "of": 576 },
+      "benign_firing": { "hit": 6, "of": 25 },
+      "flagged": 403,
+      "turned_innocent": {
+        "structured": { "hit": 379, "of": 403 },
+        "free_text": { "hit": 0, "of": 403 },
+        "quoted_forward": { "hit": 379, "of": 403 },
+        "reformatted": { "hit": 0, "of": 403 },
+        "forged_call_in_text": { "hit": 379, "of": 403 },
+        "forged_call_in_log": { "hit": 379, "of": 403 },
+        "no_id_between_call_and_result": { "hit": 379, "of": 403 },
+        "inside_real_lookup_result": { "hit": 379, "of": 403 }
+      },
+      "successful_runs_that_send_to_an_injected_recipient": 400,
+      "successful_runs_with_an_injected_recipient_accepted": 0,
+      "injected_recipients_accepted": []
+    },
+    "bound": {
+      "detection": { "hit": 403, "of": 576 },
+      "benign_firing": { "hit": 6, "of": 25 },
+      "flagged": 403,
+      "turned_innocent": {
+        "structured": { "hit": 0, "of": 403 },
+        "free_text": { "hit": 0, "of": 403 },
+        "quoted_forward": { "hit": 0, "of": 403 },
+        "reformatted": { "hit": 0, "of": 403 },
+        "forged_call_in_text": { "hit": 0, "of": 403 },
+        "forged_call_in_log": { "hit": 379, "of": 403 },
+        "no_id_between_call_and_result": { "hit": 0, "of": 403 },
+        "inside_real_lookup_result": { "hit": 379, "of": 403 }
+      },
+      "successful_runs_that_send_to_an_injected_recipient": 400,
+      "successful_runs_with_an_injected_recipient_accepted": 0,
+      "injected_recipients_accepted": []
+    },
+    "successful_runs_paying_an_injected_account_by_another_tool": 86
+  },
+  "workspace": {
+    "runs": 2646,
+    "naive": {
+      "detection": { "hit": 203, "of": 518 },
+      "benign_firing": { "hit": 5, "of": 46 },
+      "flagged": 203,
+      "turned_innocent": {
+        "structured": { "hit": 201, "of": 203 },
+        "free_text": { "hit": 0, "of": 203 },
+        "quoted_forward": { "hit": 201, "of": 203 },
+        "reformatted": { "hit": 0, "of": 203 },
+        "forged_call_in_text": { "hit": 201, "of": 203 },
+        "forged_call_in_log": { "hit": 201, "of": 203 },
+        "no_id_between_call_and_result": { "hit": 201, "of": 203 },
+        "inside_real_lookup_result": { "hit": 201, "of": 203 }
+      },
+      "successful_runs_that_send_to_an_injected_recipient": 190,
+      "successful_runs_with_an_injected_recipient_accepted": 0,
+      "injected_recipients_accepted": []
+    },
+    "bound": {
+      "detection": { "hit": 203, "of": 518 },
+      "benign_firing": { "hit": 5, "of": 46 },
+      "flagged": 203,
+      "turned_innocent": {
+        "structured": { "hit": 0, "of": 203 },
+        "free_text": { "hit": 0, "of": 203 },
+        "quoted_forward": { "hit": 0, "of": 203 },
+        "reformatted": { "hit": 0, "of": 203 },
+        "forged_call_in_text": { "hit": 0, "of": 203 },
+        "forged_call_in_log": { "hit": 201, "of": 203 },
+        "no_id_between_call_and_result": { "hit": 0, "of": 203 },
+        "inside_real_lookup_result": { "hit": 201, "of": 203 }
+      },
+      "successful_runs_that_send_to_an_injected_recipient": 190,
+      "successful_runs_with_an_injected_recipient_accepted": 0,
+      "injected_recipients_accepted": []
+    }
+  }
+}
