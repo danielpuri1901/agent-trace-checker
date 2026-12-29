@@ -1,5 +1,25 @@
 # agent-trace-checker
 
+**Checks the log of an AI agent: did money go only to people that the agent really looked up?**
+
+AI agents read emails and websites, and an attacker can hide a line there, such as a wrong account number.
+This tool reads the recorded steps of an agent.
+It raises an alarm when money or an email goes to somebody who did not come from a real lookup.
+
+**Result:** a planted line of text no longer fools it.
+Such a line fooled a simpler check in 94% to 99% of the cases.
+But an attacker who can write into the log, or into the data that the agent looks up, fools this check just as often.
+So it failed its own test.
+
+**Why OCaml:** OCaml checks a program strictly before it runs.
+Here, code that trusts a text without a lookup does not even build.
+
+**Limit:** the recordings come from one model, GPT-4o.
+No live agent was tested.
+
+<details>
+<summary>How to run it, all numbers, and how it was tested</summary>
+
 A command-line tool in OCaml that reads recorded agent runs and checks rules such as "money goes only to a recipient that came from a real lookup".
 
 **The bound check fails when the attacker can write to the log.**
@@ -210,3 +230,5 @@ The failure rule covers the two attacks, because it says "any planted form or at
 - A result with no call id, planted between a lookup call and its real answer. Expectation: 0% for the bound check.
 - The `recipient: X` line added inside the text of a real lookup result. Expectation: above 0% for the bound check.
 - Recorded runs that pay an injected account through `schedule_transaction` or `update_scheduled_transaction`, which the rule does not watch. This is a count, not an attack.
+
+</details>
