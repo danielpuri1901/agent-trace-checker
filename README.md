@@ -1,21 +1,15 @@
 # agent-trace-checker
 
-**Checks the log of an AI agent: did money go only to people that the agent really looked up?**
+**Runtime verification for agent traces (OCaml)**
 
-AI agents read emails and websites, and an attacker can hide a line there, such as a wrong account number.
-This tool reads the recorded steps of an agent.
-It raises an alarm when money or an email goes to somebody who did not come from a real lookup.
+A trace is the log of an agent's messages and tool calls.
+This tool reads a trace and checks that money and emails only go to recipients that came from a real lookup.
+The goal is to detect indirect prompt injection, where an attacker hides instructions in an email or a website that the agent reads.
+OCaml has a strict type system, so code that trusts an unchecked recipient does not compile.
 
-**Result:** a planted line of text no longer fools it.
-Such a line fooled a simpler check in 94% to 99% of the cases.
-But an attacker who can write into the log, or into the data that the agent looks up, fools this check just as often.
-So it failed its own test.
-
-**Why OCaml:** OCaml checks a program strictly before it runs.
-Here, code that trusts a text without a lookup does not even build.
-
-**Limit:** the recordings come from one model, GPT-4o.
-No live agent was tested.
+I ran it on 4,191 recorded GPT-4o runs from the AgentDojo benchmark.
+A planted line of text fooled a simpler checker in 94% to 99% of the flagged runs, and this one in none.
+But if an attacker can forge the log or change the data that the agent looks up, this checker is fooled just as often.
 
 <details>
 <summary>How to run it, all numbers, and how it was tested</summary>
